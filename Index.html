@@ -1,0 +1,1804 @@
+<!DOCTYPE html><html lang="pl"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8"><link rel="stylesheet" type="text/css" href="cid:css-565c35d8-8a50-44e2-8f8c-e3fd29c7d959@mhtml.blink" />
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FinPlan — Twój planer finansowy i inwestycyjny</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&amp;family=DM+Sans:wght@300;400;500;600&amp;family=JetBrains+Mono:wght@400;600&amp;display=swap" rel="stylesheet">
+
+
+</head>
+<body>
+
+<header>
+  <div class="logo">Fin<span>Plan</span></div>
+  <div style="display:flex; align-items:center; gap:16px;">
+    <div class="header-date" id="headerDate">10 kwi 2026</div>
+    <button class="login-icon-btn" title="Zaloguj się / Konto">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+      <span id="loginBtnLabel">Zaloguj</span>
+    </button>
+  </div>
+</header>
+
+<!-- ===== LOGIN MODAL ===== -->
+<div id="loginModal" style="display:none; position:fixed; inset:0; z-index:9000; background:rgba(13,15,20,0.85); backdrop-filter:blur(12px); align-items:center; justify-content:center;">
+  <div style="width:400px; max-width:92vw; background:var(--surface); border:1px solid var(--border-hover); border-radius:18px; padding:32px; position:relative; animation:modalIn 0.2s ease;">
+    <button style="position:absolute; top:16px; right:16px; background:none; border:none; color:var(--text-dim); cursor:pointer; font-size:18px; line-height:1;">✕</button>
+
+    <!-- tabs -->
+    <div style="display:flex; background:var(--surface2); border-radius:8px; padding:3px; margin-bottom:24px; gap:2px;">
+      <button class="login-tab active" id="ltab-login">Logowanie</button>
+      <button class="login-tab" id="ltab-reg">Rejestracja</button>
+    </div>
+
+    <!-- login form -->
+    <div id="lform-login">
+      <div id="loginErr" style="display:none; background:var(--red-dim); border:1px solid rgba(255,87,87,0.2); border-radius:6px; color:var(--red); padding:9px 12px; font-size:12px; margin-bottom:12px;"></div>
+      <div style="display:flex; flex-direction:column; gap:10px;">
+        <div>
+          <div style="font-size:10px; font-weight:600; letter-spacing:1px; text-transform:uppercase; color:var(--text-dimmer); margin-bottom:5px;">E-mail</div>
+          <input type="email" id="lEmail" placeholder="jan@kowalski.pl" style="width:100%;">
+        </div>
+        <div>
+          <div style="font-size:10px; font-weight:600; letter-spacing:1px; text-transform:uppercase; color:var(--text-dimmer); margin-bottom:5px;">Hasło</div>
+          <input type="password" id="lPass" placeholder="••••••••" style="width:100%;">
+        </div>
+        <button class="btn" style="width:100%; margin-top:4px;">Zaloguj się</button>
+        <div style="text-align:center; font-size:11px; color:var(--text-dimmer);">lub</div>
+        <button style="background:none; border:1px solid var(--border); color:var(--text-dim); font-family:'DM Sans',sans-serif; font-size:12px; font-weight:500; border-radius:var(--radius-sm); padding:8px; cursor:pointer; width:100%; transition:all 0.2s;">▶ Kontynuuj jako demo</button>
+      </div>
+    </div>
+
+    <!-- register form -->
+    <div id="lform-reg" style="display:none;">
+      <div id="regErr" style="display:none; background:var(--red-dim); border:1px solid rgba(255,87,87,0.2); border-radius:6px; color:var(--red); padding:9px 12px; font-size:12px; margin-bottom:12px;"></div>
+      <div style="display:flex; flex-direction:column; gap:10px;">
+        <div>
+          <div style="font-size:10px; font-weight:600; letter-spacing:1px; text-transform:uppercase; color:var(--text-dimmer); margin-bottom:5px;">Imię i nazwisko</div>
+          <input type="text" id="rName" placeholder="Jan Kowalski" style="width:100%;">
+        </div>
+        <div>
+          <div style="font-size:10px; font-weight:600; letter-spacing:1px; text-transform:uppercase; color:var(--text-dimmer); margin-bottom:5px;">E-mail</div>
+          <input type="email" id="rEmail" placeholder="jan@kowalski.pl" style="width:100%;">
+        </div>
+        <div>
+          <div style="font-size:10px; font-weight:600; letter-spacing:1px; text-transform:uppercase; color:var(--text-dimmer); margin-bottom:5px;">Hasło (min. 6 znaków)</div>
+          <input type="password" id="rPass" placeholder="••••••••" style="width:100%;">
+        </div>
+        <button class="btn" style="width:100%; margin-top:4px;">Utwórz konto</button>
+      </div>
+    </div>
+
+    <div style="text-align:center; margin-top:18px; font-size:11px; color:var(--text-dimmer);">Dane przechowywane lokalnie w przeglądarce</div>
+  </div>
+</div>
+
+<nav>
+  <button class="active">Budżet</button>
+  <button>Transakcje</button>
+  <button>Inwestycje</button>
+</nav>
+
+<main>
+
+<!-- ===== TAB 0: BUDŻET ===== -->
+<div class="tab-content active" id="tab0">
+
+  <div class="grid-3" id="summaryCards">
+    <div class="card">
+      <div class="card-label">Planowane wpływy</div>
+      <div class="card-value" style="color:var(--green)">5000 zł</div>
+      <div class="card-sub">Realnie: <span class="mono">4800 zł</span></div>
+    </div>
+    <div class="card">
+      <div class="card-label">Planowane wydatki</div>
+      <div class="card-value" style="color:var(--red)">3250 zł</div>
+      <div class="card-sub">Realnie: <span class="mono">2595 zł</span></div>
+    </div>
+    <div class="card">
+      <div class="card-label">Bilans</div>
+      <div class="card-value" style="color:var(--green)">2205 zł</div>
+      <div class="card-sub">✓ Budżet pod kontrolą</div>
+    </div>
+  </div>
+
+  <div class="card" id="overviewCharts" style="margin-bottom:24px;">
+      <div class="section-header">
+        <div class="section-title">Pierwsze wykresy</div>
+        <div class="card-sub">Budżet, saldo i struktura aktywów na żywo</div>
+      </div>
+      <div class="grid-3" style="margin-bottom:0;">
+        <div>
+          <div class="card-label">Saldo 6 miesięcy</div>
+          <canvas id="balanceTrendChart" height="5712" width="900" style="display: block; box-sizing: border-box; height: 1904px; width: 300px;"></canvas>
+        </div>
+        <div>
+          <div class="card-label">Wydatki vs przychody</div>
+          <canvas id="cashflowChart" height="5712" width="900" style="display: block; box-sizing: border-box; height: 1904px; width: 300px;"></canvas>
+        </div>
+        <div>
+          <div class="card-label">Podział aktywów</div>
+          <canvas id="allocationChart" height="5712" width="900" style="display: block; box-sizing: border-box; height: 1904px; width: 300px;"></canvas>
+        </div>
+      </div>
+    </div>
+
+<div class="grid-main">
+    <div>
+      <div class="section-header">
+        <div class="section-title">Kategorie budżetowe</div>
+        <div class="budget-legend">
+          <span class="type-pill income">● dochód</span>
+          <span class="type-pill expense">● wydatek</span>
+        </div>
+      </div>
+      <div class="card budget-focus" style="padding:0; overflow:hidden;">
+        <table class="cat-table">
+          <thead>
+            <tr>
+              <th>Kategoria</th>
+              <th>Planowany</th>
+              <th>Realny</th>
+              <th>Zmiana</th>
+              <th>Realizacja</th>
+            </tr>
+          </thead>
+          <tbody id="catTableBody">
+      <tr>
+        <td>
+          <div class="cat-name-cell">
+            <div class="cat-icon" style="background:var(--green-dim)">
+              💼
+            </div>
+            <div>
+              <div>Wynagrodzenie</div>
+              <div style="font-size:11px; color:var(--text-dimmer)">
+                <span class="type-pill income">dochód</span>
+              </div>
+            </div>
+          </div>
+        </td>
+        <td>
+          <span class="mono" style="cursor:pointer; border-bottom:1px dashed var(--border);">4500 zł</span>
+        </td>
+        <td><span class="mono">4500 zł</span></td>
+        <td>
+          <div class="ticker-change">
+            <span class="change-up">▲ 0 zł</span>
+          </div>
+        </td>
+        <td style="min-width:100px;">
+          <div style="font-size:11px; color:var(--text-dimmer); margin-bottom:3px; text-align:right;">100%</div>
+          <div class="progress-wrap">
+            <div class="progress-fill" style="width:100%; background:var(--green);"></div>
+          </div>
+        </td>
+      </tr>
+    
+      <tr>
+        <td>
+          <div class="cat-name-cell">
+            <div class="cat-icon" style="background:var(--green-dim)">
+              💰
+            </div>
+            <div>
+              <div>Inne wpływy</div>
+              <div style="font-size:11px; color:var(--text-dimmer)">
+                <span class="type-pill income">dochód</span>
+              </div>
+            </div>
+          </div>
+        </td>
+        <td>
+          <span class="mono" style="cursor:pointer; border-bottom:1px dashed var(--border);">500 zł</span>
+        </td>
+        <td><span class="mono">300 zł</span></td>
+        <td>
+          <div class="ticker-change">
+            <span class="change-down">▼ 200 zł</span>
+          </div>
+        </td>
+        <td style="min-width:100px;">
+          <div style="font-size:11px; color:var(--text-dimmer); margin-bottom:3px; text-align:right;">60%</div>
+          <div class="progress-wrap">
+            <div class="progress-fill" style="width:60%; background:var(--green);"></div>
+          </div>
+        </td>
+      </tr>
+    
+      <tr>
+        <td>
+          <div class="cat-name-cell">
+            <div class="cat-icon" style="background:var(--blue-dim)">
+              🏠
+            </div>
+            <div>
+              <div>Mieszkanie</div>
+              <div style="font-size:11px; color:var(--text-dimmer)">
+                <span class="type-pill expense">wydatek</span>
+              </div>
+            </div>
+          </div>
+        </td>
+        <td>
+          <span class="mono" style="cursor:pointer; border-bottom:1px dashed var(--border);">1200 zł</span>
+        </td>
+        <td><span class="mono">1200 zł</span></td>
+        <td>
+          <div class="ticker-change">
+            <span class="change-up">▼ 0 zł</span>
+          </div>
+        </td>
+        <td style="min-width:100px;">
+          <div style="font-size:11px; color:var(--text-dimmer); margin-bottom:3px; text-align:right;">100%</div>
+          <div class="progress-wrap">
+            <div class="progress-fill" style="width:100%; background:var(--accent);"></div>
+          </div>
+        </td>
+      </tr>
+    
+      <tr>
+        <td>
+          <div class="cat-name-cell">
+            <div class="cat-icon" style="background:var(--blue-dim)">
+              🛒
+            </div>
+            <div>
+              <div>Jedzenie</div>
+              <div style="font-size:11px; color:var(--text-dimmer)">
+                <span class="type-pill expense">wydatek</span>
+              </div>
+            </div>
+          </div>
+        </td>
+        <td>
+          <span class="mono" style="cursor:pointer; border-bottom:1px dashed var(--border);">800 zł</span>
+        </td>
+        <td><span class="mono">530 zł</span></td>
+        <td>
+          <div class="ticker-change">
+            <span class="change-up">▼ 270 zł</span>
+          </div>
+        </td>
+        <td style="min-width:100px;">
+          <div style="font-size:11px; color:var(--text-dimmer); margin-bottom:3px; text-align:right;">66%</div>
+          <div class="progress-wrap">
+            <div class="progress-fill" style="width:66.25%; background:var(--accent);"></div>
+          </div>
+        </td>
+      </tr>
+    
+      <tr>
+        <td>
+          <div class="cat-name-cell">
+            <div class="cat-icon" style="background:var(--blue-dim)">
+              🚗
+            </div>
+            <div>
+              <div>Transport</div>
+              <div style="font-size:11px; color:var(--text-dimmer)">
+                <span class="type-pill expense">wydatek</span>
+              </div>
+            </div>
+          </div>
+        </td>
+        <td>
+          <span class="mono" style="cursor:pointer; border-bottom:1px dashed var(--border);">300 zł</span>
+        </td>
+        <td><span class="mono">180 zł</span></td>
+        <td>
+          <div class="ticker-change">
+            <span class="change-up">▼ 120 zł</span>
+          </div>
+        </td>
+        <td style="min-width:100px;">
+          <div style="font-size:11px; color:var(--text-dimmer); margin-bottom:3px; text-align:right;">60%</div>
+          <div class="progress-wrap">
+            <div class="progress-fill" style="width:60%; background:var(--accent);"></div>
+          </div>
+        </td>
+      </tr>
+    
+      <tr>
+        <td>
+          <div class="cat-name-cell">
+            <div class="cat-icon" style="background:var(--blue-dim)">
+              🎬
+            </div>
+            <div>
+              <div>Rozrywka</div>
+              <div style="font-size:11px; color:var(--text-dimmer)">
+                <span class="type-pill expense">wydatek</span>
+              </div>
+            </div>
+          </div>
+        </td>
+        <td>
+          <span class="mono" style="cursor:pointer; border-bottom:1px dashed var(--border);">200 zł</span>
+        </td>
+        <td><span class="mono">85 zł</span></td>
+        <td>
+          <div class="ticker-change">
+            <span class="change-up">▼ 115 zł</span>
+          </div>
+        </td>
+        <td style="min-width:100px;">
+          <div style="font-size:11px; color:var(--text-dimmer); margin-bottom:3px; text-align:right;">43%</div>
+          <div class="progress-wrap">
+            <div class="progress-fill" style="width:42.5%; background:var(--accent);"></div>
+          </div>
+        </td>
+      </tr>
+    
+      <tr>
+        <td>
+          <div class="cat-name-cell">
+            <div class="cat-icon" style="background:var(--blue-dim)">
+              💊
+            </div>
+            <div>
+              <div>Zdrowie</div>
+              <div style="font-size:11px; color:var(--text-dimmer)">
+                <span class="type-pill expense">wydatek</span>
+              </div>
+            </div>
+          </div>
+        </td>
+        <td>
+          <span class="mono" style="cursor:pointer; border-bottom:1px dashed var(--border);">150 zł</span>
+        </td>
+        <td><span class="mono">0 zł</span></td>
+        <td>
+          <div class="ticker-change">
+            <span class="change-up">▼ 150 zł</span>
+          </div>
+        </td>
+        <td style="min-width:100px;">
+          <div style="font-size:11px; color:var(--text-dimmer); margin-bottom:3px; text-align:right;">0%</div>
+          <div class="progress-wrap">
+            <div class="progress-fill" style="width:0%; background:var(--accent);"></div>
+          </div>
+        </td>
+      </tr>
+    
+      <tr>
+        <td>
+          <div class="cat-name-cell">
+            <div class="cat-icon" style="background:var(--blue-dim)">
+              📈
+            </div>
+            <div>
+              <div>Inwestycje</div>
+              <div style="font-size:11px; color:var(--text-dimmer)">
+                <span class="type-pill expense">wydatek</span>
+              </div>
+            </div>
+          </div>
+        </td>
+        <td>
+          <span class="mono" style="cursor:pointer; border-bottom:1px dashed var(--border);">600 zł</span>
+        </td>
+        <td><span class="mono">600 zł</span></td>
+        <td>
+          <div class="ticker-change">
+            <span class="change-up">▼ 0 zł</span>
+          </div>
+        </td>
+        <td style="min-width:100px;">
+          <div style="font-size:11px; color:var(--text-dimmer); margin-bottom:3px; text-align:right;">100%</div>
+          <div class="progress-wrap">
+            <div class="progress-fill" style="width:100%; background:var(--accent);"></div>
+          </div>
+        </td>
+      </tr>
+    </tbody>
+        </table>
+      </div>
+
+      <!-- Szacowane wartości - edycja inline -->
+      <div style="margin-top:10px; font-size:11px; color:var(--text-dimmer); padding:0 4px;">
+        Kliknij wartość w kolumnie "Planowany" aby ją edytować.
+      </div>
+    </div>
+
+    <!-- RIGHT PANEL -->
+    <div>
+      <div class="card" style="margin-bottom:16px;">
+        <div class="card-label">Bilans miesięczny</div>
+        <div class="card-value" id="balanceValue" style="color: var(--green);">2205 zł</div>
+        <div class="card-sub" id="balanceSub">Oszczędzono 2205 zł tego miesiąca</div>
+        <button class="btn-ghost" style="margin-top:12px;">Historia bilansów</button>
+        <div class="balance-history" id="balanceHistoryWrap">
+          <div class="balance-history-list" id="balanceHistoryList">
+      <div class="balance-history-row">
+        <span class="tx-date">04.2026</span>
+        <span class="mono" style="color:var(--green)">2205 zł</span>
+      </div>
+    </div>
+          <div class="card-sub">Suma historyczna: <span class="mono" id="balanceHistoryTotal" style="color: var(--green);">2205 zł</span></div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-bottom:16px;">
+        <div class="card-label" style="margin-bottom:12px;">Rozkład wydatków</div>
+        <div id="expenseBreakdown">
+    <div class="expense-split">
+      <div class="alloc-bars">
+        
+          <div class="alloc-row">
+            <div class="alloc-label">🏠 Mieszkanie</div>
+            <div class="alloc-bar-wrap">
+              <div class="alloc-bar-fill" style="width:46.2%; background:#5c9bff;"></div>
+            </div>
+            <div class="alloc-pct">46%</div>
+          </div>
+        
+          <div class="alloc-row">
+            <div class="alloc-label">📈 Inwestycje</div>
+            <div class="alloc-bar-wrap">
+              <div class="alloc-bar-fill" style="width:23.1%; background:#3effa3;"></div>
+            </div>
+            <div class="alloc-pct">23%</div>
+          </div>
+        
+          <div class="alloc-row">
+            <div class="alloc-label">🛒 Jedzenie</div>
+            <div class="alloc-bar-wrap">
+              <div class="alloc-bar-fill" style="width:20.4%; background:#c8f53e;"></div>
+            </div>
+            <div class="alloc-pct">20%</div>
+          </div>
+        
+          <div class="alloc-row">
+            <div class="alloc-label">🚗 Transport</div>
+            <div class="alloc-bar-wrap">
+              <div class="alloc-bar-fill" style="width:6.9%; background:#f0c93a;"></div>
+            </div>
+            <div class="alloc-pct">7%</div>
+          </div>
+        
+          <div class="alloc-row">
+            <div class="alloc-label">🎬 Rozrywka</div>
+            <div class="alloc-bar-wrap">
+              <div class="alloc-bar-fill" style="width:3.3%; background:#f0a33a;"></div>
+            </div>
+            <div class="alloc-pct">3%</div>
+          </div>
+        
+      </div>
+      <div class="expense-pie-wrap">
+        <div class="expense-pie" style="background: conic-gradient(#5c9bff 0.00% 46.24%, #3effa3 46.24% 69.36%, #c8f53e 69.36% 89.79%, #f0c93a 89.79% 96.72%, #f0a33a 96.72% 100.00%);" title="Udział kategorii wydatków"></div>
+      </div>
+    </div>
+  </div>
+      </div>
+
+      <!-- ADD TRANSACTION QUICK -->
+      <div class="card">
+        <div class="card-label" style="margin-bottom:12px;">Szybka transakcja</div>
+        <div style="display:flex; flex-direction:column; gap:8px;">
+          <input type="number" id="quickAmount" placeholder="Kwota (zł)" style="width:100%;">
+          <select id="quickCat" style="width:100%;"><option value="">— wybierz kategorię —</option><option value="1">💼 Wynagrodzenie (dochód)</option><option value="2">💰 Inne wpływy (dochód)</option><option value="3">🏠 Mieszkanie (wydatek)</option><option value="4">🛒 Jedzenie (wydatek)</option><option value="5">🚗 Transport (wydatek)</option><option value="6">🎬 Rozrywka (wydatek)</option><option value="7">💊 Zdrowie (wydatek)</option><option value="8">📈 Inwestycje (wydatek)</option></select>
+          <button class="btn" style="width:100%;">Dodaj transakcję</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- COLLAPSIBLE: ADD CATEGORY -->
+  <div class="collapsible-panel">
+    <button class="collapsible-trigger">
+      <span>⚙</span> Zarządzaj kategoriami
+      <span class="arrow">▼</span>
+    </button>
+    <div class="collapsible-body">
+      <div class="form-row">
+        <input type="text" id="catName" placeholder="Nazwa kategorii">
+        <input type="text" id="catIcon" placeholder="Emoji (np. 🛒)" style="width:80px;">
+        <select id="catType">
+          <option value="wydatek">Wydatek</option>
+          <option value="dochód">Dochód</option>
+        </select>
+        <button class="btn">Dodaj kategorię</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ===== TAB 1: TRANSAKCJE ===== -->
+<div class="tab-content" id="tab1">
+
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-label">Suma wpływów</div>
+      <div class="card-value" id="totalIncome" style="color:var(--green)">4800 zł</div>
+    </div>
+    <div class="card">
+      <div class="card-label">Suma wydatków</div>
+      <div class="card-value" id="totalExpense" style="color:var(--red)">2595 zł</div>
+    </div>
+  </div>
+
+  <!-- ANALYSIS -->
+  <div class="grid-2" style="margin-bottom:24px;">
+    <div class="card">
+      <div class="section-header" style="margin-bottom:12px;">
+        <div class="card-label" style="margin-bottom:0;">Wydatki wg kategorii</div>
+        <div class="range-switch">
+          <button class="btn-ghost">Tydzień</button>
+          <button class="btn-ghost active-filter">Miesiąc</button>
+          <button class="btn-ghost">3M</button>
+          <button class="btn-ghost">6M</button>
+          <button class="btn-ghost">Rok</button>
+        </div>
+      </div>
+      <div id="catBreakdownBars">
+    <div class="bar-chart">
+      
+        <div class="bar-col">
+          <div style="font-size:10px; color:var(--text-dim); font-family:'JetBrains Mono',monospace; margin-bottom:2px;">
+            1.2k
+          </div>
+          <div class="bar-fill" style="height:60px; background:#5c9bff;"></div>
+          <div class="bar-lbl">🏠</div>
+        </div>
+      
+        <div class="bar-col">
+          <div style="font-size:10px; color:var(--text-dim); font-family:'JetBrains Mono',monospace; margin-bottom:2px;">
+            530 zł
+          </div>
+          <div class="bar-fill" style="height:26.5px; background:#3effa3;"></div>
+          <div class="bar-lbl">🛒</div>
+        </div>
+      
+        <div class="bar-col">
+          <div style="font-size:10px; color:var(--text-dim); font-family:'JetBrains Mono',monospace; margin-bottom:2px;">
+            180 zł
+          </div>
+          <div class="bar-fill" style="height:9px; background:#c8f53e;"></div>
+          <div class="bar-lbl">🚗</div>
+        </div>
+      
+        <div class="bar-col">
+          <div style="font-size:10px; color:var(--text-dim); font-family:'JetBrains Mono',monospace; margin-bottom:2px;">
+            85 zł
+          </div>
+          <div class="bar-fill" style="height:4.25px; background:#f0c93a;"></div>
+          <div class="bar-lbl">🎬</div>
+        </div>
+      
+        <div class="bar-col">
+          <div style="font-size:10px; color:var(--text-dim); font-family:'JetBrains Mono',monospace; margin-bottom:2px;">
+            600 zł
+          </div>
+          <div class="bar-fill" style="height:30px; background:#f0a33a;"></div>
+          <div class="bar-lbl">📈</div>
+        </div>
+      
+    </div>
+    <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:10px;">
+      
+        <div style="display:flex; align-items:center; gap:5px; font-size:11px; color:var(--text-dim);">
+          <div style="width:8px; height:8px; border-radius:50%; background:#5c9bff;"></div>
+          Mieszkanie
+        </div>
+      
+        <div style="display:flex; align-items:center; gap:5px; font-size:11px; color:var(--text-dim);">
+          <div style="width:8px; height:8px; border-radius:50%; background:#3effa3;"></div>
+          Jedzenie
+        </div>
+      
+        <div style="display:flex; align-items:center; gap:5px; font-size:11px; color:var(--text-dim);">
+          <div style="width:8px; height:8px; border-radius:50%; background:#c8f53e;"></div>
+          Transport
+        </div>
+      
+        <div style="display:flex; align-items:center; gap:5px; font-size:11px; color:var(--text-dim);">
+          <div style="width:8px; height:8px; border-radius:50%; background:#f0c93a;"></div>
+          Rozrywka
+        </div>
+      
+        <div style="display:flex; align-items:center; gap:5px; font-size:11px; color:var(--text-dim);">
+          <div style="width:8px; height:8px; border-radius:50%; background:#f0a33a;"></div>
+          Inwestycje
+        </div>
+      
+    </div>
+  </div>
+    </div>
+    <div class="card">
+      <div class="card-label" style="margin-bottom:12px;">Ostatnia aktywność</div>
+      <div id="txLastActivity">
+      <div class="tx-item" style="padding:8px 0; justify-content:space-between;">
+        <div style="font-size:16px; width:22px; text-align:center;">🎬</div>
+        <div class="tx-cat" style="font-size:12px;">Rozrywka</div>
+        <div class="tx-amount" style="color:var(--red); font-size:12px;">85 zł</div>
+      </div>
+    
+      <div class="tx-item" style="padding:8px 0; justify-content:space-between;">
+        <div style="font-size:16px; width:22px; text-align:center;">💰</div>
+        <div class="tx-cat" style="font-size:12px;">Inne wpływy</div>
+        <div class="tx-amount" style="color:var(--green); font-size:12px;">+300 zł</div>
+      </div>
+    
+      <div class="tx-item" style="padding:8px 0; justify-content:space-between;">
+        <div style="font-size:16px; width:22px; text-align:center;">🛒</div>
+        <div class="tx-cat" style="font-size:12px;">Jedzenie</div>
+        <div class="tx-amount" style="color:var(--red); font-size:12px;">210 zł</div>
+      </div>
+    
+      <div class="tx-item" style="padding:8px 0; justify-content:space-between;">
+        <div style="font-size:16px; width:22px; text-align:center;">📈</div>
+        <div class="tx-cat" style="font-size:12px;">Inwestycje</div>
+        <div class="tx-amount" style="color:var(--red); font-size:12px;">600 zł</div>
+      </div>
+    
+      <div class="tx-item" style="padding:8px 0; justify-content:space-between;">
+        <div style="font-size:16px; width:22px; text-align:center;">🚗</div>
+        <div class="tx-cat" style="font-size:12px;">Transport</div>
+        <div class="tx-amount" style="color:var(--red); font-size:12px;">180 zł</div>
+      </div>
+    </div>
+    </div>
+  </div>
+
+  <!-- HISTORY -->
+  <div class="section-header">
+    <div class="section-title">Historia transakcji</div>
+    <button class="btn-ghost">Wyczyść</button>
+  </div>
+  <div class="card" style="padding:12px;">
+    <div class="tx-list" id="txList">
+      <div class="tx-item" style="justify-content:space-between;">
+        <div style="font-size:18px; width:24px; text-align:center;">🎬</div>
+        <div class="tx-cat">Rozrywka</div>
+        <div class="tx-meta">
+          <div class="tx-date">08.04</div>
+          <div class="tx-date">Saldo: 2205 zł</div>
+        </div>
+        <div class="tx-amount" style="color:var(--red)">85 zł</div>
+      </div>
+    
+      <div class="tx-item" style="justify-content:space-between;">
+        <div style="font-size:18px; width:24px; text-align:center;">💰</div>
+        <div class="tx-cat">Inne wpływy</div>
+        <div class="tx-meta">
+          <div class="tx-date">07.04</div>
+          <div class="tx-date">Saldo: 2290 zł</div>
+        </div>
+        <div class="tx-amount" style="color:var(--green)">+300 zł</div>
+      </div>
+    
+      <div class="tx-item" style="justify-content:space-between;">
+        <div style="font-size:18px; width:24px; text-align:center;">🛒</div>
+        <div class="tx-cat">Jedzenie</div>
+        <div class="tx-meta">
+          <div class="tx-date">06.04</div>
+          <div class="tx-date">Saldo: 1990 zł</div>
+        </div>
+        <div class="tx-amount" style="color:var(--red)">210 zł</div>
+      </div>
+    
+      <div class="tx-item" style="justify-content:space-between;">
+        <div style="font-size:18px; width:24px; text-align:center;">📈</div>
+        <div class="tx-cat">Inwestycje</div>
+        <div class="tx-meta">
+          <div class="tx-date">05.04</div>
+          <div class="tx-date">Saldo: 2200 zł</div>
+        </div>
+        <div class="tx-amount" style="color:var(--red)">600 zł</div>
+      </div>
+    
+      <div class="tx-item" style="justify-content:space-between;">
+        <div style="font-size:18px; width:24px; text-align:center;">🚗</div>
+        <div class="tx-cat">Transport</div>
+        <div class="tx-meta">
+          <div class="tx-date">04.04</div>
+          <div class="tx-date">Saldo: 2800 zł</div>
+        </div>
+        <div class="tx-amount" style="color:var(--red)">180 zł</div>
+      </div>
+    
+      <div class="tx-item" style="justify-content:space-between;">
+        <div style="font-size:18px; width:24px; text-align:center;">🛒</div>
+        <div class="tx-cat">Jedzenie</div>
+        <div class="tx-meta">
+          <div class="tx-date">03.04</div>
+          <div class="tx-date">Saldo: 2980 zł</div>
+        </div>
+        <div class="tx-amount" style="color:var(--red)">320 zł</div>
+      </div>
+    
+      <div class="tx-item" style="justify-content:space-between;">
+        <div style="font-size:18px; width:24px; text-align:center;">🏠</div>
+        <div class="tx-cat">Mieszkanie</div>
+        <div class="tx-meta">
+          <div class="tx-date">02.04</div>
+          <div class="tx-date">Saldo: 3300 zł</div>
+        </div>
+        <div class="tx-amount" style="color:var(--red)">1200 zł</div>
+      </div>
+    
+      <div class="tx-item" style="justify-content:space-between;">
+        <div style="font-size:18px; width:24px; text-align:center;">💼</div>
+        <div class="tx-cat">Wynagrodzenie</div>
+        <div class="tx-meta">
+          <div class="tx-date">01.04</div>
+          <div class="tx-date">Saldo: 4500 zł</div>
+        </div>
+        <div class="tx-amount" style="color:var(--green)">+4500 zł</div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ===== TAB 2: INWESTYCJE ===== -->
+<div class="tab-content" id="tab2">
+
+  <div class="invest-header">
+    <h2>Inwestycje: obligacje i akcje</h2>
+    <p>Symulator inwestowania: zasil konto z budżetu, kupuj/sprzedawaj instrumenty, obserwuj portfel i historię transakcji.</p>
+  </div><div id="liveQuotesPanel" class="card" style="margin-top: 16px;">
+    <div class="section-header">
+      <div class="section-title">Notowania akcji i ETF na żywo</div>
+      <div class="card-sub">Odświeżane symulacyjnie w interfejsie co kilka sekund</div>
+    </div>
+    <table class="cat-table">
+      <thead><tr><th>Instrument</th><th>Kurs</th><th>Zmiana</th><th>Zakup</th></tr></thead>
+      <tbody>
+      <tr><td>NASDAQ 100 <span class="mono" style="color:var(--text-dim)">^NDX</span></td><td class="mono">18240.40</td><td class="mono" style="color:var(--green)">+1.12%</td><td><a href="https://www.interactivebrokers.eu/pl/home.php" target="_blank" rel="noopener noreferrer">Kup</a></td></tr><tr><td>iShares MSCI Emerging Markets ETF <span class="mono" style="color:var(--text-dim)">EEM</span></td><td class="mono">44.18</td><td class="mono" style="color:var(--red)">-0.24%</td><td><a href="https://www.interactivebrokers.eu/pl/home.php" target="_blank" rel="noopener noreferrer">Kup</a></td></tr><tr><td>Vanguard FTSE Developed Markets ETF <span class="mono" style="color:var(--text-dim)">VEA</span></td><td class="mono">51.33</td><td class="mono" style="color:var(--green)">+0.41%</td><td><a href="https://www.interactivebrokers.eu/pl/home.php" target="_blank" rel="noopener noreferrer">Kup</a></td></tr><tr><td>iShares 20+ Year Treasury Bond ETF <span class="mono" style="color:var(--text-dim)">TLT</span></td><td class="mono">92.55</td><td class="mono" style="color:var(--green)">+0.36%</td><td><a href="https://www.interactivebrokers.eu/pl/home.php" target="_blank" rel="noopener noreferrer">Kup</a></td></tr><tr><td>iShares 1-3 Year Treasury Bond ETF <span class="mono" style="color:var(--text-dim)">SHY</span></td><td class="mono">81.77</td><td class="mono" style="color:var(--green)">+0.05%</td><td><a href="https://www.interactivebrokers.eu/pl/home.php" target="_blank" rel="noopener noreferrer">Kup</a></td></tr>
+      </tbody>
+    </table></div>
+
+  <div class="callout">
+    <strong>Uwaga:</strong> Poniższe informacje mają charakter edukacyjny. Przed podjęciem decyzji inwestycyjnych skonsultuj się z licencjonowanym doradcą finansowym.
+  </div>
+
+  <div class="grid-3" id="invSummaryCards" style="margin-bottom:18px;"></div>
+
+  <div class="invest-split">
+    <div>
+      <div class="section-header">
+        <div class="section-title">Rynek</div>
+        <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+          <span class="chip" id="invMarketStamp">ceny: —</span>
+          <button class="btn-ghost">Odśwież ceny</button>
+        </div>
+      </div>
+
+      <div class="card" style="padding:0; overflow:hidden; margin-bottom:16px;">
+        <div style="display:flex; gap:8px; padding:12px; border-bottom:1px solid var(--border); flex-wrap:wrap;">
+          <button class="btn-ghost active-filter" id="invTabBtnStocks">Akcje</button>
+          <button class="btn-ghost" id="invTabBtnBonds">Obligacje</button>
+        </div>
+
+        <div id="invMarketStocksWrap">
+          <table class="inv-table">
+            <thead>
+              <tr>
+                <th>Spółka</th>
+                <th>Kurs</th>
+                <th>Zmiana</th>
+                <th>Akcja</th>
+              </tr>
+            </thead>
+            <tbody id="invStocksBody"></tbody>
+          </table>
+        </div>
+
+        <div id="invMarketBondsWrap" style="display:none;">
+          <table class="inv-table">
+            <thead>
+              <tr>
+                <th>Obligacja</th>
+                <th>Cena</th>
+                <th>Kupon</th>
+                <th>Wykup</th>
+                <th>Akcja</th>
+              </tr>
+            </thead>
+            <tbody id="invBondsBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="section-header">
+        <div class="section-title">Portfel</div>
+        <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+          <button class="btn-ghost">Reset portfela</button>
+        </div>
+      </div>
+
+      <div class="card" style="padding:0; overflow:hidden;">
+        <table class="inv-table">
+          <thead>
+            <tr>
+              <th>Instrument</th>
+              <th>Ilość</th>
+              <th>Śr. cena</th>
+              <th>Wartość</th>
+              <th>P/L</th>
+              <th>Akcja</th>
+            </tr>
+          </thead>
+          <tbody id="invPortfolioBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div>
+      <div class="card" style="margin-bottom:16px;">
+        <div class="card-label">Zasil konto inwestycyjne z budżetu</div>
+        <div class="small muted" style="margin-top:8px; line-height:1.6;">
+          To doda wydatek w kategorii „Inwestycje” w zakładce Budżet/Transakcje i jednocześnie zwiększy gotówkę na koncie inwestycyjnym.
+        </div>
+        <hr class="hr-soft">
+        <div class="form-row">
+          <input type="number" id="invTopupAmount" placeholder="Kwota (zł)" style="flex:1; min-width:160px;">
+          <button class="btn">Zasil</button>
+        </div>
+        <div class="small muted" style="margin-top:10px;">
+          Suma wpłat z budżetu: <span class="mono" id="invContribTotal">0 zł</span>
+        </div>
+      </div>
+
+      <div class="card" style="margin-bottom:16px;">
+        <div class="card-label">Szybkie zlecenie</div>
+        <div class="small muted" style="margin-top:8px;">Kupno/sprzedaż po aktualnej cenie z tabeli „Rynek”.</div>
+        <hr class="hr-soft">
+        <div style="display:flex; flex-direction:column; gap:10px;">
+          <select id="invOrderInstrument"></select>
+          <div class="form-row">
+            <select id="invOrderSide" style="min-width:140px;">
+              <option value="buy">Kup</option>
+              <option value="sell">Sprzedaj</option>
+            </select>
+            <input type="number" id="invOrderQty" placeholder="Ilość" step="1" min="0" style="flex:1; min-width:120px;">
+          </div>
+          <button class="btn" style="width:100%;">Wykonaj zlecenie</button>
+          <div class="small muted" id="invOrderHint"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-header" style="margin-bottom:12px;">
+          <div class="card-label" style="margin-bottom:0;">Historia inwestycji</div>
+          <button class="btn-ghost">Wyczyść</button>
+        </div>
+        <div class="tx-list" id="invTxList">
+          <div class="empty"><div class="empty-icon">🧾</div>Brak transakcji inwestycyjnych</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <hr class="sep" style="margin: 26px 0;">
+
+  <div class="invest-header">
+    <h2>Strategie inwestycyjne</h2>
+    <p>Poniżej nadal masz część edukacyjną: modele alokacji kapitału i profile ryzyka.</p>
+  </div>
+
+  <!-- FILTER BUTTONS -->
+  <div style="display:flex; gap:8px; margin-bottom:20px; flex-wrap:wrap;">
+    <button class="btn-ghost active-filter">Wszystkie</button>
+    <button class="btn-ghost">Niskie ryzyko</button>
+    <button class="btn-ghost">Średnie ryzyko</button>
+    <button class="btn-ghost">Wysokie ryzyko</button>
+  </div>
+
+  <div class="strategy-grid" id="strategyGrid">
+      <div class="strategy-card ">
+        <div class="strat-header">
+          <div>
+            <div class="strat-name">60/40</div>
+            
+          </div>
+          <div class="strat-risk risk-low">Niskie</div>
+        </div>
+        <div class="strat-desc">Klasyczny portfel dla inwestorów o umiarkowanym ryzyku. 60% w akcjach zapewnia wzrost, 40% obligacji stabilizuje w czasie spadków.</div>
+        <div class="alloc-bars" style="margin-top:0;">
+          
+            <div class="alloc-row">
+              <div class="alloc-label">Akcje</div>
+              <div class="alloc-bar-wrap">
+                <div class="alloc-bar-fill" style="width:60%; background:#5c9bff;"></div>
+              </div>
+              <div class="alloc-pct">60%</div>
+            </div>
+          
+            <div class="alloc-row">
+              <div class="alloc-label">Obligacje</div>
+              <div class="alloc-bar-wrap">
+                <div class="alloc-bar-fill" style="width:40%; background:#f0c93a;"></div>
+              </div>
+              <div class="alloc-pct">40%</div>
+            </div>
+          
+        </div>
+        <div style="display:flex; align-items:center; justify-content:space-between; margin-top:14px;">
+          <div style="display:flex; gap:4px; align-items:center;">
+            <span style="font-size:11px; color:var(--text-dimmer); margin-right:4px;">Trudność:</span>
+            <div class="diff-dots"><div class="diff-dot filled"></div><div class="diff-dot "></div><div class="diff-dot "></div></div>
+          </div>
+          <span style="font-size:11px; color:var(--text-dimmer);">Aktywność: Niska</span>
+        </div>
+        <div style="display:flex; gap:5px; flex-wrap:wrap; margin-top:10px;">
+          <span style="font-size:10px; padding:2px 7px; border-radius:100px; background:var(--surface2); color:var(--text-dimmer);">Pasywny</span><span style="font-size:10px; padding:2px 7px; border-radius:100px; background:var(--surface2); color:var(--text-dimmer);">Klasyczny</span><span style="font-size:10px; padding:2px 7px; border-radius:100px; background:var(--surface2); color:var(--text-dimmer);">Emerytalny</span>
+        </div>
+      </div>
+    
+      <div class="strategy-card ">
+        <div class="strat-header">
+          <div>
+            <div class="strat-name">GEM</div>
+            <div style="font-size:11px; color:var(--text-dimmer); margin-top:2px;">Global Equities Momentum</div>
+          </div>
+          <div class="strat-risk risk-med">Średnie</div>
+        </div>
+        <div class="strat-desc">Strategia momentum — inwestujesz tam, gdzie jest najsilniejszy trend. Aktywne przełączanie między akcjami USA, globalnymi i obligacjami.</div>
+        <div class="alloc-bars" style="margin-top:0;">
+          
+            <div class="alloc-row">
+              <div class="alloc-label">Akcje USA</div>
+              <div class="alloc-bar-wrap">
+                <div class="alloc-bar-fill" style="width:45%; background:#5c9bff;"></div>
+              </div>
+              <div class="alloc-pct">45%</div>
+            </div>
+          
+            <div class="alloc-row">
+              <div class="alloc-label">Akcje globalne</div>
+              <div class="alloc-bar-wrap">
+                <div class="alloc-bar-fill" style="width:35%; background:#3effa3;"></div>
+              </div>
+              <div class="alloc-pct">35%</div>
+            </div>
+          
+            <div class="alloc-row">
+              <div class="alloc-label">Obligacje</div>
+              <div class="alloc-bar-wrap">
+                <div class="alloc-bar-fill" style="width:20%; background:#f0c93a;"></div>
+              </div>
+              <div class="alloc-pct">20%</div>
+            </div>
+          
+        </div>
+        <div style="display:flex; align-items:center; justify-content:space-between; margin-top:14px;">
+          <div style="display:flex; gap:4px; align-items:center;">
+            <span style="font-size:11px; color:var(--text-dimmer); margin-right:4px;">Trudność:</span>
+            <div class="diff-dots"><div class="diff-dot filled"></div><div class="diff-dot filled"></div><div class="diff-dot "></div></div>
+          </div>
+          <span style="font-size:11px; color:var(--text-dimmer);">Aktywność: Średnia</span>
+        </div>
+        <div style="display:flex; gap:5px; flex-wrap:wrap; margin-top:10px;">
+          <span style="font-size:10px; padding:2px 7px; border-radius:100px; background:var(--surface2); color:var(--text-dimmer);">Momentum</span><span style="font-size:10px; padding:2px 7px; border-radius:100px; background:var(--surface2); color:var(--text-dimmer);">Aktywny</span><span style="font-size:10px; padding:2px 7px; border-radius:100px; background:var(--surface2); color:var(--text-dimmer);">Trend-following</span>
+        </div>
+      </div>
+    
+      <div class="strategy-card ">
+        <div class="strat-header">
+          <div>
+            <div class="strat-name">All Weather</div>
+            
+          </div>
+          <div class="strat-risk risk-low">Niskie</div>
+        </div>
+        <div class="strat-desc">Portfel Raya Dalio zaprojektowany do pracy w każdych warunkach rynkowych — wzrost, recesja, inflacja, deflacja.</div>
+        <div class="alloc-bars" style="margin-top:0;">
+          
+            <div class="alloc-row">
+              <div class="alloc-label">Akcje</div>
+              <div class="alloc-bar-wrap">
+                <div class="alloc-bar-fill" style="width:30%; background:#5c9bff;"></div>
+              </div>
+              <div class="alloc-pct">30%</div>
+            </div>
+          
+            <div class="alloc-row">
+              <div class="alloc-label">Obligacje długie</div>
+              <div class="alloc-bar-wrap">
+                <div class="alloc-bar-fill" style="width:40%; background:#f0c93a;"></div>
+              </div>
+              <div class="alloc-pct">40%</div>
+            </div>
+          
+            <div class="alloc-row">
+              <div class="alloc-label">Obligacje krótkie</div>
+              <div class="alloc-bar-wrap">
+                <div class="alloc-bar-fill" style="width:15%; background:#c8f53e;"></div>
+              </div>
+              <div class="alloc-pct">15%</div>
+            </div>
+          
+            <div class="alloc-row">
+              <div class="alloc-label">Złoto</div>
+              <div class="alloc-bar-wrap">
+                <div class="alloc-bar-fill" style="width:7.5%; background:#f0a33a;"></div>
+              </div>
+              <div class="alloc-pct">7.5%</div>
+            </div>
+          
+            <div class="alloc-row">
+              <div class="alloc-label">Surowce</div>
+              <div class="alloc-bar-wrap">
+                <div class="alloc-bar-fill" style="width:7.5%; background:#ff5757;"></div>
+              </div>
+              <div class="alloc-pct">7.5%</div>
+            </div>
+          
+        </div>
+        <div style="display:flex; align-items:center; justify-content:space-between; margin-top:14px;">
+          <div style="display:flex; gap:4px; align-items:center;">
+            <span style="font-size:11px; color:var(--text-dimmer); margin-right:4px;">Trudność:</span>
+            <div class="diff-dots"><div class="diff-dot filled"></div><div class="diff-dot filled"></div><div class="diff-dot "></div></div>
+          </div>
+          <span style="font-size:11px; color:var(--text-dimmer);">Aktywność: Niska</span>
+        </div>
+        <div style="display:flex; gap:5px; flex-wrap:wrap; margin-top:10px;">
+          <span style="font-size:10px; padding:2px 7px; border-radius:100px; background:var(--surface2); color:var(--text-dimmer);">Defensywny</span><span style="font-size:10px; padding:2px 7px; border-radius:100px; background:var(--surface2); color:var(--text-dimmer);">Ray Dalio</span><span style="font-size:10px; padding:2px 7px; border-radius:100px; background:var(--surface2); color:var(--text-dimmer);">Dywersyfikacja</span>
+        </div>
+      </div>
+    
+      <div class="strategy-card ">
+        <div class="strat-header">
+          <div>
+            <div class="strat-name">Permanent Portfolio</div>
+            
+          </div>
+          <div class="strat-risk risk-low">Bardzo niskie</div>
+        </div>
+        <div class="strat-desc">Maksymalna prostota i stabilność. Równy podział na 4 klasy aktywów, które reagują na różne scenariusze gospodarcze.</div>
+        <div class="alloc-bars" style="margin-top:0;">
+          
+            <div class="alloc-row">
+              <div class="alloc-label">Akcje</div>
+              <div class="alloc-bar-wrap">
+                <div class="alloc-bar-fill" style="width:25%; background:#5c9bff;"></div>
+              </div>
+              <div class="alloc-pct">25%</div>
+            </div>
+          
+            <div class="alloc-row">
+              <div class="alloc-label">Obligacje</div>
+              <div class="alloc-bar-wrap">
+                <div class="alloc-bar-fill" style="width:25%; background:#f0c93a;"></div>
+              </div>
+              <div class="alloc-pct">25%</div>
+            </div>
+          
+            <div class="alloc-row">
+              <div class="alloc-label">Złoto</div>
+              <div class="alloc-bar-wrap">
+                <div class="alloc-bar-fill" style="width:25%; background:#f0a33a;"></div>
+              </div>
+              <div class="alloc-pct">25%</div>
+            </div>
+          
+            <div class="alloc-row">
+              <div class="alloc-label">Gotówka</div>
+              <div class="alloc-bar-wrap">
+                <div class="alloc-bar-fill" style="width:25%; background:#7a8099;"></div>
+              </div>
+              <div class="alloc-pct">25%</div>
+            </div>
+          
+        </div>
+        <div style="display:flex; align-items:center; justify-content:space-between; margin-top:14px;">
+          <div style="display:flex; gap:4px; align-items:center;">
+            <span style="font-size:11px; color:var(--text-dimmer); margin-right:4px;">Trudność:</span>
+            <div class="diff-dots"><div class="diff-dot filled"></div><div class="diff-dot "></div><div class="diff-dot "></div></div>
+          </div>
+          <span style="font-size:11px; color:var(--text-dimmer);">Aktywność: Bardzo niska</span>
+        </div>
+        <div style="display:flex; gap:5px; flex-wrap:wrap; margin-top:10px;">
+          <span style="font-size:10px; padding:2px 7px; border-radius:100px; background:var(--surface2); color:var(--text-dimmer);">Konserwatywny</span><span style="font-size:10px; padding:2px 7px; border-radius:100px; background:var(--surface2); color:var(--text-dimmer);">Harry Browne</span><span style="font-size:10px; padding:2px 7px; border-radius:100px; background:var(--surface2); color:var(--text-dimmer);">Prosty</span>
+        </div>
+      </div>
+    
+      <div class="strategy-card ">
+        <div class="strat-header">
+          <div>
+            <div class="strat-name">Golden Butterfly</div>
+            
+          </div>
+          <div class="strat-risk risk-low">Niskie</div>
+        </div>
+        <div class="strat-desc">Ulepszona wersja Permanent Portfolio — dodaje ekspozycję na spółki wartościowe małej kapitalizacji dla wyższych zwrotów.</div>
+        <div class="alloc-bars" style="margin-top:0;">
+          
+            <div class="alloc-row">
+              <div class="alloc-label">Akcje Total Mkt</div>
+              <div class="alloc-bar-wrap">
+                <div class="alloc-bar-fill" style="width:20%; background:#5c9bff;"></div>
+              </div>
+              <div class="alloc-pct">20%</div>
+            </div>
+          
+            <div class="alloc-row">
+              <div class="alloc-label">Akcje Small Value</div>
+              <div class="alloc-bar-wrap">
+                <div class="alloc-bar-fill" style="width:20%; background:#8b5cf6;"></div>
+              </div>
+              <div class="alloc-pct">20%</div>
+            </div>
+          
+            <div class="alloc-row">
+              <div class="alloc-label">Obligacje długie</div>
+              <div class="alloc-bar-wrap">
+                <div class="alloc-bar-fill" style="width:20%; background:#f0c93a;"></div>
+              </div>
+              <div class="alloc-pct">20%</div>
+            </div>
+          
+            <div class="alloc-row">
+              <div class="alloc-label">Obligacje krótkie</div>
+              <div class="alloc-bar-wrap">
+                <div class="alloc-bar-fill" style="width:20%; background:#c8f53e;"></div>
+              </div>
+              <div class="alloc-pct">20%</div>
+            </div>
+          
+            <div class="alloc-row">
+              <div class="alloc-label">Złoto</div>
+              <div class="alloc-bar-wrap">
+                <div class="alloc-bar-fill" style="width:20%; background:#f0a33a;"></div>
+              </div>
+              <div class="alloc-pct">20%</div>
+            </div>
+          
+        </div>
+        <div style="display:flex; align-items:center; justify-content:space-between; margin-top:14px;">
+          <div style="display:flex; gap:4px; align-items:center;">
+            <span style="font-size:11px; color:var(--text-dimmer); margin-right:4px;">Trudność:</span>
+            <div class="diff-dots"><div class="diff-dot filled"></div><div class="diff-dot filled"></div><div class="diff-dot "></div></div>
+          </div>
+          <span style="font-size:11px; color:var(--text-dimmer);">Aktywność: Niska</span>
+        </div>
+        <div style="display:flex; gap:5px; flex-wrap:wrap; margin-top:10px;">
+          <span style="font-size:10px; padding:2px 7px; border-radius:100px; background:var(--surface2); color:var(--text-dimmer);">Zbalansowany</span><span style="font-size:10px; padding:2px 7px; border-radius:100px; background:var(--surface2); color:var(--text-dimmer);">Ulepszony PP</span>
+        </div>
+      </div>
+    
+      <div class="strategy-card ">
+        <div class="strat-header">
+          <div>
+            <div class="strat-name">Lazy Portfolio</div>
+            
+          </div>
+          <div class="strat-risk risk-med">Średnie</div>
+        </div>
+        <div class="strat-desc">Minimalistyczny portfel 3 ETF-ów (Bogleheads). Minimalna obsługa, szerokie pokrycie rynku. Idealne dla osób bez czasu.</div>
+        <div class="alloc-bars" style="margin-top:0;">
+          
+            <div class="alloc-row">
+              <div class="alloc-label">Total US Mkt</div>
+              <div class="alloc-bar-wrap">
+                <div class="alloc-bar-fill" style="width:40%; background:#5c9bff;"></div>
+              </div>
+              <div class="alloc-pct">40%</div>
+            </div>
+          
+            <div class="alloc-row">
+              <div class="alloc-label">International</div>
+              <div class="alloc-bar-wrap">
+                <div class="alloc-bar-fill" style="width:40%; background:#3effa3;"></div>
+              </div>
+              <div class="alloc-pct">40%</div>
+            </div>
+          
+            <div class="alloc-row">
+              <div class="alloc-label">Obligacje</div>
+              <div class="alloc-bar-wrap">
+                <div class="alloc-bar-fill" style="width:20%; background:#f0c93a;"></div>
+              </div>
+              <div class="alloc-pct">20%</div>
+            </div>
+          
+        </div>
+        <div style="display:flex; align-items:center; justify-content:space-between; margin-top:14px;">
+          <div style="display:flex; gap:4px; align-items:center;">
+            <span style="font-size:11px; color:var(--text-dimmer); margin-right:4px;">Trudność:</span>
+            <div class="diff-dots"><div class="diff-dot filled"></div><div class="diff-dot "></div><div class="diff-dot "></div></div>
+          </div>
+          <span style="font-size:11px; color:var(--text-dimmer);">Aktywność: Bardzo niska</span>
+        </div>
+        <div style="display:flex; gap:5px; flex-wrap:wrap; margin-top:10px;">
+          <span style="font-size:10px; padding:2px 7px; border-radius:100px; background:var(--surface2); color:var(--text-dimmer);">Pasywny</span><span style="font-size:10px; padding:2px 7px; border-radius:100px; background:var(--surface2); color:var(--text-dimmer);">Bogleheads</span><span style="font-size:10px; padding:2px 7px; border-radius:100px; background:var(--surface2); color:var(--text-dimmer);">Prosty</span>
+        </div>
+      </div>
+    
+      <div class="strategy-card ">
+        <div class="strat-header">
+          <div>
+            <div class="strat-name">Core-Satellite</div>
+            
+          </div>
+          <div class="strat-risk risk-med">Średnie</div>
+        </div>
+        <div class="strat-desc">Stabilna baza (rdzeń) w pasywnych ETF-ach uzupełniona o aktywne, wysoce ryzykowne "satelity" dla wyższych zwrotów.</div>
+        <div class="alloc-bars" style="margin-top:0;">
+          
+            <div class="alloc-row">
+              <div class="alloc-label">Rdzeń (S&amp;P 500)</div>
+              <div class="alloc-bar-wrap">
+                <div class="alloc-bar-fill" style="width:60%; background:#5c9bff;"></div>
+              </div>
+              <div class="alloc-pct">60%</div>
+            </div>
+          
+            <div class="alloc-row">
+              <div class="alloc-label">Satelity</div>
+              <div class="alloc-bar-wrap">
+                <div class="alloc-bar-fill" style="width:40%; background:#ff5757;"></div>
+              </div>
+              <div class="alloc-pct">40%</div>
+            </div>
+          
+        </div>
+        <div style="display:flex; align-items:center; justify-content:space-between; margin-top:14px;">
+          <div style="display:flex; gap:4px; align-items:center;">
+            <span style="font-size:11px; color:var(--text-dimmer); margin-right:4px;">Trudność:</span>
+            <div class="diff-dots"><div class="diff-dot filled"></div><div class="diff-dot filled"></div><div class="diff-dot "></div></div>
+          </div>
+          <span style="font-size:11px; color:var(--text-dimmer);">Aktywność: Średnia</span>
+        </div>
+        <div style="display:flex; gap:5px; flex-wrap:wrap; margin-top:10px;">
+          <span style="font-size:10px; padding:2px 7px; border-radius:100px; background:var(--surface2); color:var(--text-dimmer);">Hybrydowy</span><span style="font-size:10px; padding:2px 7px; border-radius:100px; background:var(--surface2); color:var(--text-dimmer);">Aktywno-pasywny</span><span style="font-size:10px; padding:2px 7px; border-radius:100px; background:var(--surface2); color:var(--text-dimmer);">Elastyczny</span>
+        </div>
+      </div>
+    
+      <div class="strategy-card ">
+        <div class="strat-header">
+          <div>
+            <div class="strat-name">Risk Parity</div>
+            
+          </div>
+          <div class="strat-risk risk-high">Wysokie</div>
+        </div>
+        <div class="strat-desc">Każda klasa aktywów ma równy wkład w ryzyko (nie w % kapitału). Wymaga stosowania dźwigni i zaawansowanej analizy.</div>
+        <div class="alloc-bars" style="margin-top:0;">
+          
+            <div class="alloc-row">
+              <div class="alloc-label">Akcje (niska waga)</div>
+              <div class="alloc-bar-wrap">
+                <div class="alloc-bar-fill" style="width:25%; background:#5c9bff;"></div>
+              </div>
+              <div class="alloc-pct">25%</div>
+            </div>
+          
+            <div class="alloc-row">
+              <div class="alloc-label">Obligacje (wysoka waga)</div>
+              <div class="alloc-bar-wrap">
+                <div class="alloc-bar-fill" style="width:50%; background:#f0c93a;"></div>
+              </div>
+              <div class="alloc-pct">50%</div>
+            </div>
+          
+            <div class="alloc-row">
+              <div class="alloc-label">Surowce</div>
+              <div class="alloc-bar-wrap">
+                <div class="alloc-bar-fill" style="width:15%; background:#ff5757;"></div>
+              </div>
+              <div class="alloc-pct">15%</div>
+            </div>
+          
+            <div class="alloc-row">
+              <div class="alloc-label">Złoto</div>
+              <div class="alloc-bar-wrap">
+                <div class="alloc-bar-fill" style="width:10%; background:#f0a33a;"></div>
+              </div>
+              <div class="alloc-pct">10%</div>
+            </div>
+          
+        </div>
+        <div style="display:flex; align-items:center; justify-content:space-between; margin-top:14px;">
+          <div style="display:flex; gap:4px; align-items:center;">
+            <span style="font-size:11px; color:var(--text-dimmer); margin-right:4px;">Trudność:</span>
+            <div class="diff-dots"><div class="diff-dot filled"></div><div class="diff-dot filled"></div><div class="diff-dot filled"></div></div>
+          </div>
+          <span style="font-size:11px; color:var(--text-dimmer);">Aktywność: Wysoka</span>
+        </div>
+        <div style="display:flex; gap:5px; flex-wrap:wrap; margin-top:10px;">
+          <span style="font-size:10px; padding:2px 7px; border-radius:100px; background:var(--surface2); color:var(--text-dimmer);">Zaawansowany</span><span style="font-size:10px; padding:2px 7px; border-radius:100px; background:var(--surface2); color:var(--text-dimmer);">Hedge Fund</span><span style="font-size:10px; padding:2px 7px; border-radius:100px; background:var(--surface2); color:var(--text-dimmer);">Dźwignia</span>
+        </div>
+      </div>
+    
+      <div class="strategy-card ">
+        <div class="strat-header">
+          <div>
+            <div class="strat-name">Dual Momentum</div>
+            
+          </div>
+          <div class="strat-risk risk-high">Wysokie</div>
+        </div>
+        <div class="strat-desc">Łączy momentum absolutne (czy rynek rośnie) z relatywnym (co rośnie najbardziej). Podstawa strategii GEM Antonacci.</div>
+        <div class="alloc-bars" style="margin-top:0;">
+          
+            <div class="alloc-row">
+              <div class="alloc-label">Dynamicznie</div>
+              <div class="alloc-bar-wrap">
+                <div class="alloc-bar-fill" style="width:100%; background:#c8f53e;"></div>
+              </div>
+              <div class="alloc-pct">100%</div>
+            </div>
+          
+        </div>
+        <div style="display:flex; align-items:center; justify-content:space-between; margin-top:14px;">
+          <div style="display:flex; gap:4px; align-items:center;">
+            <span style="font-size:11px; color:var(--text-dimmer); margin-right:4px;">Trudność:</span>
+            <div class="diff-dots"><div class="diff-dot filled"></div><div class="diff-dot filled"></div><div class="diff-dot filled"></div></div>
+          </div>
+          <span style="font-size:11px; color:var(--text-dimmer);">Aktywność: Średnia</span>
+        </div>
+        <div style="display:flex; gap:5px; flex-wrap:wrap; margin-top:10px;">
+          <span style="font-size:10px; padding:2px 7px; border-radius:100px; background:var(--surface2); color:var(--text-dimmer);">Momentum</span><span style="font-size:10px; padding:2px 7px; border-radius:100px; background:var(--surface2); color:var(--text-dimmer);">Gary Antonacci</span><span style="font-size:10px; padding:2px 7px; border-radius:100px; background:var(--surface2); color:var(--text-dimmer);">Trend</span>
+        </div>
+      </div>
+    
+      <div class="strategy-card ">
+        <div class="strat-header">
+          <div>
+            <div class="strat-name">TAA</div>
+            <div style="font-size:11px; color:var(--text-dimmer); margin-top:2px;">Tactical Asset Allocation</div>
+          </div>
+          <div class="strat-risk risk-high">Wysokie</div>
+        </div>
+        <div class="strat-desc">Aktywne zmienianie proporcji aktywów w odpowiedzi na sytuację makroekonomiczną. Wymaga wiedzy i regularnej analizy.</div>
+        <div class="alloc-bars" style="margin-top:0;">
+          
+            <div class="alloc-row">
+              <div class="alloc-label">Akcje (zmienna)</div>
+              <div class="alloc-bar-wrap">
+                <div class="alloc-bar-fill" style="width:50%; background:#5c9bff;"></div>
+              </div>
+              <div class="alloc-pct">50%</div>
+            </div>
+          
+            <div class="alloc-row">
+              <div class="alloc-label">Obligacje (zmienna)</div>
+              <div class="alloc-bar-wrap">
+                <div class="alloc-bar-fill" style="width:30%; background:#f0c93a;"></div>
+              </div>
+              <div class="alloc-pct">30%</div>
+            </div>
+          
+            <div class="alloc-row">
+              <div class="alloc-label">Alternatywne</div>
+              <div class="alloc-bar-wrap">
+                <div class="alloc-bar-fill" style="width:20%; background:#ff5757;"></div>
+              </div>
+              <div class="alloc-pct">20%</div>
+            </div>
+          
+        </div>
+        <div style="display:flex; align-items:center; justify-content:space-between; margin-top:14px;">
+          <div style="display:flex; gap:4px; align-items:center;">
+            <span style="font-size:11px; color:var(--text-dimmer); margin-right:4px;">Trudność:</span>
+            <div class="diff-dots"><div class="diff-dot filled"></div><div class="diff-dot filled"></div><div class="diff-dot filled"></div></div>
+          </div>
+          <span style="font-size:11px; color:var(--text-dimmer);">Aktywność: Wysoka</span>
+        </div>
+        <div style="display:flex; gap:5px; flex-wrap:wrap; margin-top:10px;">
+          <span style="font-size:10px; padding:2px 7px; border-radius:100px; background:var(--surface2); color:var(--text-dimmer);">Aktywny</span><span style="font-size:10px; padding:2px 7px; border-radius:100px; background:var(--surface2); color:var(--text-dimmer);">Makro</span><span style="font-size:10px; padding:2px 7px; border-radius:100px; background:var(--surface2); color:var(--text-dimmer);">Zaawansowany</span>
+        </div>
+      </div>
+    </div>
+
+  <div class="strategy-detail" id="strategyDetail" style="display:none;"></div>
+
+</div>
+
+</main>
+
+
+
+
+
+
+  
+</body></html>
+------MultipartBoundary--rsozPK89fOShhtdafqKuAyJH3j8t92k4fmvSoFenI6----
+Content-Type: text/css
+Content-Transfer-Encoding: binary
+Content-Location: https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&family=JetBrains+Mono:wght@400;600&display=swap
+
+@charset "utf-8";
+
+@font-face { font-family: "DM Sans"; font-style: normal; font-weight: 300; font-display: swap; src: url("https://fonts.gstatic.com/s/dmsans/v17/rP2Yp2ywxg089UriI5-g4vlH9VoD8Cmcqbu6-K6z9mXgjU0.woff2") format("woff2"); unicode-range: U+100-2BA, U+2BD-2C5, U+2C7-2CC, U+2CE-2D7, U+2DD-2FF, U+304, U+308, U+329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+
+@font-face { font-family: "DM Sans"; font-style: normal; font-weight: 300; font-display: swap; src: url("https://fonts.gstatic.com/s/dmsans/v17/rP2Yp2ywxg089UriI5-g4vlH9VoD8Cmcqbu0-K6z9mXg.woff2") format("woff2"); unicode-range: U+0-FF, U+131, U+152-153, U+2BB-2BC, U+2C6, U+2DA, U+2DC, U+304, U+308, U+329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+
+@font-face { font-family: "DM Sans"; font-style: normal; font-weight: 400; font-display: swap; src: url("https://fonts.gstatic.com/s/dmsans/v17/rP2Yp2ywxg089UriI5-g4vlH9VoD8Cmcqbu6-K6z9mXgjU0.woff2") format("woff2"); unicode-range: U+100-2BA, U+2BD-2C5, U+2C7-2CC, U+2CE-2D7, U+2DD-2FF, U+304, U+308, U+329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+
+@font-face { font-family: "DM Sans"; font-style: normal; font-weight: 400; font-display: swap; src: url("https://fonts.gstatic.com/s/dmsans/v17/rP2Yp2ywxg089UriI5-g4vlH9VoD8Cmcqbu0-K6z9mXg.woff2") format("woff2"); unicode-range: U+0-FF, U+131, U+152-153, U+2BB-2BC, U+2C6, U+2DA, U+2DC, U+304, U+308, U+329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+
+@font-face { font-family: "DM Sans"; font-style: normal; font-weight: 500; font-display: swap; src: url("https://fonts.gstatic.com/s/dmsans/v17/rP2Yp2ywxg089UriI5-g4vlH9VoD8Cmcqbu6-K6z9mXgjU0.woff2") format("woff2"); unicode-range: U+100-2BA, U+2BD-2C5, U+2C7-2CC, U+2CE-2D7, U+2DD-2FF, U+304, U+308, U+329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+
+@font-face { font-family: "DM Sans"; font-style: normal; font-weight: 500; font-display: swap; src: url("https://fonts.gstatic.com/s/dmsans/v17/rP2Yp2ywxg089UriI5-g4vlH9VoD8Cmcqbu0-K6z9mXg.woff2") format("woff2"); unicode-range: U+0-FF, U+131, U+152-153, U+2BB-2BC, U+2C6, U+2DA, U+2DC, U+304, U+308, U+329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+
+@font-face { font-family: "DM Sans"; font-style: normal; font-weight: 600; font-display: swap; src: url("https://fonts.gstatic.com/s/dmsans/v17/rP2Yp2ywxg089UriI5-g4vlH9VoD8Cmcqbu6-K6z9mXgjU0.woff2") format("woff2"); unicode-range: U+100-2BA, U+2BD-2C5, U+2C7-2CC, U+2CE-2D7, U+2DD-2FF, U+304, U+308, U+329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+
+@font-face { font-family: "DM Sans"; font-style: normal; font-weight: 600; font-display: swap; src: url("https://fonts.gstatic.com/s/dmsans/v17/rP2Yp2ywxg089UriI5-g4vlH9VoD8Cmcqbu0-K6z9mXg.woff2") format("woff2"); unicode-range: U+0-FF, U+131, U+152-153, U+2BB-2BC, U+2C6, U+2DA, U+2DC, U+304, U+308, U+329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+
+@font-face { font-family: "DM Serif Display"; font-style: italic; font-weight: 400; font-display: swap; src: url("https://fonts.gstatic.com/s/dmserifdisplay/v17/-nFhOHM81r4j6k0gjAW3mujVU2B2G_VB3vD2xWr53BJl.woff2") format("woff2"); unicode-range: U+100-2BA, U+2BD-2C5, U+2C7-2CC, U+2CE-2D7, U+2DD-2FF, U+304, U+308, U+329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+
+@font-face { font-family: "DM Serif Display"; font-style: italic; font-weight: 400; font-display: swap; src: url("https://fonts.gstatic.com/s/dmserifdisplay/v17/-nFhOHM81r4j6k0gjAW3mujVU2B2G_VB0PD2xWr53A.woff2") format("woff2"); unicode-range: U+0-FF, U+131, U+152-153, U+2BB-2BC, U+2C6, U+2DA, U+2DC, U+304, U+308, U+329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+
+@font-face { font-family: "DM Serif Display"; font-style: normal; font-weight: 400; font-display: swap; src: url("https://fonts.gstatic.com/s/dmserifdisplay/v17/-nFnOHM81r4j6k0gjAW3mujVU2B2G_5x0vrx52jJ3Q.woff2") format("woff2"); unicode-range: U+100-2BA, U+2BD-2C5, U+2C7-2CC, U+2CE-2D7, U+2DD-2FF, U+304, U+308, U+329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+
+@font-face { font-family: "DM Serif Display"; font-style: normal; font-weight: 400; font-display: swap; src: url("https://fonts.gstatic.com/s/dmserifdisplay/v17/-nFnOHM81r4j6k0gjAW3mujVU2B2G_Bx0vrx52g.woff2") format("woff2"); unicode-range: U+0-FF, U+131, U+152-153, U+2BB-2BC, U+2C6, U+2DA, U+2DC, U+304, U+308, U+329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+
+@font-face { font-family: "JetBrains Mono"; font-style: normal; font-weight: 400; font-display: swap; src: url("https://fonts.gstatic.com/s/jetbrainsmono/v24/tDbv2o-flEEny0FZhsfKu5WU4zr3E_BX0PnT8RD8yKwBNntkaToggR7BYRbKPx3cwgknk-6nFg.woff2") format("woff2"); unicode-range: U+460-52F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F; }
+
+@font-face { font-family: "JetBrains Mono"; font-style: normal; font-weight: 400; font-display: swap; src: url("https://fonts.gstatic.com/s/jetbrainsmono/v24/tDbv2o-flEEny0FZhsfKu5WU4zr3E_BX0PnT8RD8yKwBNntkaToggR7BYRbKPxTcwgknk-6nFg.woff2") format("woff2"); unicode-range: U+301, U+400-45F, U+490-491, U+4B0-4B1, U+2116; }
+
+@font-face { font-family: "JetBrains Mono"; font-style: normal; font-weight: 400; font-display: swap; src: url("https://fonts.gstatic.com/s/jetbrainsmono/v24/tDbv2o-flEEny0FZhsfKu5WU4zr3E_BX0PnT8RD8yKwBNntkaToggR7BYRbKPxPcwgknk-6nFg.woff2") format("woff2"); unicode-range: U+370-377, U+37A-37F, U+384-38A, U+38C, U+38E-3A1, U+3A3-3FF; }
+
+@font-face { font-family: "JetBrains Mono"; font-style: normal; font-weight: 400; font-display: swap; src: url("https://fonts.gstatic.com/s/jetbrainsmono/v24/tDbv2o-flEEny0FZhsfKu5WU4zr3E_BX0PnT8RD8yKwBNntkaToggR7BYRbKPx_cwgknk-6nFg.woff2") format("woff2"); unicode-range: U+102-103, U+110-111, U+128-129, U+168-169, U+1A0-1A1, U+1AF-1B0, U+300-301, U+303-304, U+308-309, U+323, U+329, U+1EA0-1EF9, U+20AB; }
+
+@font-face { font-family: "JetBrains Mono"; font-style: normal; font-weight: 400; font-display: swap; src: url("https://fonts.gstatic.com/s/jetbrainsmono/v24/tDbv2o-flEEny0FZhsfKu5WU4zr3E_BX0PnT8RD8yKwBNntkaToggR7BYRbKPx7cwgknk-6nFg.woff2") format("woff2"); unicode-range: U+100-2BA, U+2BD-2C5, U+2C7-2CC, U+2CE-2D7, U+2DD-2FF, U+304, U+308, U+329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+
+@font-face { font-family: "JetBrains Mono"; font-style: normal; font-weight: 400; font-display: swap; src: url("https://fonts.gstatic.com/s/jetbrainsmono/v24/tDbv2o-flEEny0FZhsfKu5WU4zr3E_BX0PnT8RD8yKwBNntkaToggR7BYRbKPxDcwgknk-4.woff2") format("woff2"); unicode-range: U+0-FF, U+131, U+152-153, U+2BB-2BC, U+2C6, U+2DA, U+2DC, U+304, U+308, U+329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+
+@font-face { font-family: "JetBrains Mono"; font-style: normal; font-weight: 600; font-display: swap; src: url("https://fonts.gstatic.com/s/jetbrainsmono/v24/tDbv2o-flEEny0FZhsfKu5WU4zr3E_BX0PnT8RD8yKwBNntkaToggR7BYRbKPx3cwgknk-6nFg.woff2") format("woff2"); unicode-range: U+460-52F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F; }
+
+@font-face { font-family: "JetBrains Mono"; font-style: normal; font-weight: 600; font-display: swap; src: url("https://fonts.gstatic.com/s/jetbrainsmono/v24/tDbv2o-flEEny0FZhsfKu5WU4zr3E_BX0PnT8RD8yKwBNntkaToggR7BYRbKPxTcwgknk-6nFg.woff2") format("woff2"); unicode-range: U+301, U+400-45F, U+490-491, U+4B0-4B1, U+2116; }
+
+@font-face { font-family: "JetBrains Mono"; font-style: normal; font-weight: 600; font-display: swap; src: url("https://fonts.gstatic.com/s/jetbrainsmono/v24/tDbv2o-flEEny0FZhsfKu5WU4zr3E_BX0PnT8RD8yKwBNntkaToggR7BYRbKPxPcwgknk-6nFg.woff2") format("woff2"); unicode-range: U+370-377, U+37A-37F, U+384-38A, U+38C, U+38E-3A1, U+3A3-3FF; }
+
+@font-face { font-family: "JetBrains Mono"; font-style: normal; font-weight: 600; font-display: swap; src: url("https://fonts.gstatic.com/s/jetbrainsmono/v24/tDbv2o-flEEny0FZhsfKu5WU4zr3E_BX0PnT8RD8yKwBNntkaToggR7BYRbKPx_cwgknk-6nFg.woff2") format("woff2"); unicode-range: U+102-103, U+110-111, U+128-129, U+168-169, U+1A0-1A1, U+1AF-1B0, U+300-301, U+303-304, U+308-309, U+323, U+329, U+1EA0-1EF9, U+20AB; }
+
+@font-face { font-family: "JetBrains Mono"; font-style: normal; font-weight: 600; font-display: swap; src: url("https://fonts.gstatic.com/s/jetbrainsmono/v24/tDbv2o-flEEny0FZhsfKu5WU4zr3E_BX0PnT8RD8yKwBNntkaToggR7BYRbKPx7cwgknk-6nFg.woff2") format("woff2"); unicode-range: U+100-2BA, U+2BD-2C5, U+2C7-2CC, U+2CE-2D7, U+2DD-2FF, U+304, U+308, U+329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+
+@font-face { font-family: "JetBrains Mono"; font-style: normal; font-weight: 600; font-display: swap; src: url("https://fonts.gstatic.com/s/jetbrainsmono/v24/tDbv2o-flEEny0FZhsfKu5WU4zr3E_BX0PnT8RD8yKwBNntkaToggR7BYRbKPxDcwgknk-4.woff2") format("woff2"); unicode-range: U+0-FF, U+131, U+152-153, U+2BB-2BC, U+2C6, U+2DA, U+2DC, U+304, U+308, U+329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+------MultipartBoundary--rsozPK89fOShhtdafqKuAyJH3j8t92k4fmvSoFenI6----
+Content-Type: text/css
+Content-Transfer-Encoding: binary
+Content-Location: cid:css-565c35d8-8a50-44e2-8f8c-e3fd29c7d959@mhtml.blink
+
+@charset "utf-8";
+
+:root { --bg: #0d0f14; --surface: #161921; --surface2: #1e2230; --border: rgba(255,255,255,0.07); --border-hover: rgba(255,255,255,0.15); --text: #eef0f4; --text-dim: #7a8099; --text-dimmer: #454a5e; --accent: #c8f53e; --accent-dim: rgba(200,245,62,0.12); --accent-glow: rgba(200,245,62,0.25); --red: #ff5757; --red-dim: rgba(255,87,87,0.12); --green: #3effa3; --green-dim: rgba(62,255,163,0.12); --blue: #5c9bff; --blue-dim: rgba(92,155,255,0.1); --gold: #f0c93a; --gold-dim: rgba(240,201,58,0.1); --radius: 14px; --radius-sm: 8px; }
+
+* { margin: 0px; padding: 0px; box-sizing: border-box; }
+
+body { background: var(--bg); color: var(--text); font-family: "DM Sans", sans-serif; font-size: 14px; line-height: 1.5; min-height: 100vh; }
+
+body::before { content: ""; position: fixed; inset: 0px; background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E"); pointer-events: none; z-index: 9999; opacity: 0.6; }
+
+header { padding: 28px 32px 0px; display: flex; align-items: center; justify-content: space-between; }
+
+.logo { font-family: "DM Serif Display", serif; font-size: 22px; letter-spacing: -0.5px; }
+
+.logo span { color: var(--accent); }
+
+.header-date { font-size: 12px; color: var(--text-dim); font-family: "JetBrains Mono", monospace; }
+
+nav { display: flex; gap: 4px; padding: 20px 32px 0px; border-bottom: 1px solid var(--border); }
+
+nav button { background: none; border-top: none; border-right: none; border-left: none; border-image: initial; color: var(--text-dim); font-family: "DM Sans", sans-serif; font-size: 13px; font-weight: 500; padding: 10px 16px; cursor: pointer; border-bottom: 2px solid transparent; transition: 0.2s; margin-bottom: -1px; letter-spacing: 0.2px; }
+
+nav button:hover { color: var(--text); }
+
+nav button.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+main { padding: 28px 32px; }
+
+.tab-content { display: none; }
+
+.tab-content.active { display: block; }
+
+.grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 24px; }
+
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 24px; }
+
+.grid-main { display: grid; grid-template-columns: 1fr 380px; gap: 20px; align-items: start; }
+
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; transition: border-color 0.2s; }
+
+.card:hover { border-color: var(--border-hover); }
+
+.card-label { font-size: 11px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; color: var(--text-dimmer); margin-bottom: 8px; }
+
+.card-value { font-family: "DM Serif Display", serif; font-size: 32px; letter-spacing: -1px; line-height: 1; }
+
+.card-sub { font-size: 12px; color: var(--text-dim); margin-top: 6px; }
+
+.badge { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 600; padding: 3px 8px; border-radius: 100px; font-family: "JetBrains Mono", monospace; }
+
+.badge.up { background: var(--green-dim); color: var(--green); }
+
+.badge.down { background: var(--red-dim); color: var(--red); }
+
+.badge.neutral { background: var(--blue-dim); color: var(--blue); }
+
+.section-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+
+.section-title { font-family: "DM Serif Display", serif; font-size: 18px; letter-spacing: -0.3px; }
+
+.cat-table { width: 100%; border-collapse: collapse; }
+
+.cat-table th { font-size: 11px; font-weight: 600; letter-spacing: 0.8px; text-transform: uppercase; color: var(--text-dimmer); padding: 8px 12px; text-align: left; border-bottom: 1px solid var(--border); }
+
+.cat-table th:not(:first-child) { text-align: right; }
+
+.cat-table td { padding: 12px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+
+.cat-table td:not(:first-child) { text-align: right; }
+
+.cat-table tr:last-child td { border-bottom: none; }
+
+.cat-table tr:hover td { background: rgba(255, 255, 255, 0.016); }
+
+.budget-focus { border-color: rgba(200, 245, 62, 0.28); box-shadow: rgba(200, 245, 62, 0.08) 0px 0px 0px 1px, rgba(0, 0, 0, 0.25) 0px 16px 30px; background: linear-gradient(180deg, rgba(200,245,62,0.05) 0%, var(--surface) 26%); }
+
+.budget-focus .cat-table th { background: rgba(0, 0, 0, 0.15); }
+
+.budget-legend { display: flex; gap: 8px; flex-wrap: wrap; }
+
+.type-pill { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 999px; font-size: 10px; letter-spacing: 0.4px; text-transform: uppercase; font-family: "JetBrains Mono", monospace; }
+
+.type-pill.income { color: var(--green); background: var(--green-dim); border: 1px solid rgba(62, 255, 163, 0.35); }
+
+.type-pill.expense { color: var(--red); background: var(--red-dim); border: 1px solid rgba(255, 87, 87, 0.3); }
+
+.cat-icon { width: 28px; height: 28px; border-radius: var(--radius-sm); display: inline-flex; align-items: center; justify-content: space-between; font-size: 14px; margin-right: 10px; flex-shrink: 0; }
+
+.cat-name-cell { display: flex; align-items: center; }
+
+.ticker-change { display: flex; align-items: center; justify-content: flex-end; gap: 6px; font-family: "JetBrains Mono", monospace; font-size: 13px; }
+
+.change-up { color: var(--green); }
+
+.change-down { color: var(--red); }
+
+.change-neutral { color: var(--text-dim); }
+
+.sparkline { width: 60px; height: 24px; }
+
+.mono { font-family: "JetBrains Mono", monospace; font-size: 13px; }
+
+.progress-wrap { height: 4px; background: var(--surface2); border-radius: 2px; margin-top: 4px; overflow: hidden; }
+
+.progress-fill { height: 100%; border-radius: 2px; transition: width 0.5s; }
+
+.form-row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+
+input[type="text"], input[type="number"], select { background: var(--surface2); border: 1px solid var(--border); border-radius: var(--radius-sm); color: var(--text); font-family: "DM Sans", sans-serif; font-size: 13px; padding: 9px 12px; outline: none; transition: border-color 0.2s; }
+
+input[type="text"]:focus, input[type="number"]:focus, select:focus { border-color: var(--accent); }
+
+select { cursor: pointer; }
+
+select option { background: var(--surface2); }
+
+.btn { background: var(--accent); color: rgb(13, 15, 20); font-family: "DM Sans", sans-serif; font-size: 13px; font-weight: 600; border: none; border-radius: var(--radius-sm); padding: 9px 18px; cursor: pointer; transition: opacity 0.2s, transform 0.1s; white-space: nowrap; }
+
+.btn:hover { opacity: 0.9; }
+
+.btn:active { transform: scale(0.98); }
+
+.btn-ghost { background: none; border: 1px solid var(--border); color: var(--text-dim); font-family: "DM Sans", sans-serif; font-size: 12px; font-weight: 500; border-radius: var(--radius-sm); padding: 7px 14px; cursor: pointer; transition: 0.2s; }
+
+.btn-ghost:hover { border-color: var(--border-hover); color: var(--text); }
+
+.collapsible-panel { border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; margin-bottom: 24px; }
+
+.collapsible-trigger { width: 100%; background: var(--surface); border: none; color: var(--text-dim); font-family: "DM Sans", sans-serif; font-size: 12px; font-weight: 500; padding: 12px 20px; cursor: pointer; display: flex; align-items: center; gap: 8px; transition: color 0.2s; letter-spacing: 0.3px; }
+
+.collapsible-trigger:hover { color: var(--text); }
+
+.collapsible-trigger .arrow { margin-left: auto; transition: transform 0.2s; font-size: 10px; }
+
+.collapsible-trigger.open .arrow { transform: rotate(180deg); }
+
+.collapsible-body { display: none; background: var(--surface); border-top: 1px solid var(--border); padding: 16px 20px; }
+
+.collapsible-body.open { display: block; }
+
+.tx-list { display: flex; flex-direction: column; gap: 2px; }
+
+.tx-item { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: var(--radius-sm); transition: background 0.15s; }
+
+.tx-item:hover { background: var(--surface2); }
+
+.tx-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+
+.tx-cat { flex: 1 1 0%; font-size: 13px; }
+
+.tx-date { font-size: 11px; color: var(--text-dimmer); font-family: "JetBrains Mono", monospace; }
+
+.tx-amount { font-family: "JetBrains Mono", monospace; font-size: 13px; font-weight: 600; }
+
+.tx-meta { display: flex; align-items: center; gap: 16px; margin-left: auto; }
+
+.balance-history { display: none; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border); }
+
+.balance-history.open { display: block; }
+
+.balance-history-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px; }
+
+.balance-history-row { display: flex; align-items: center; justify-content: space-between; font-size: 12px; color: var(--text-dim); }
+
+.balance-history-row .mono { font-size: 12px; }
+
+.expense-split { display: grid; grid-template-columns: 1fr 150px; gap: 14px; align-items: center; }
+
+.expense-pie-wrap { display: flex; justify-content: center; }
+
+.expense-pie { width: 132px; height: 132px; border-radius: 50%; border: 1px solid var(--border); position: relative; box-shadow: rgba(255, 255, 255, 0.04) 0px 0px 0px 1px inset; }
+
+.expense-pie::after { content: ""; position: absolute; width: 56px; height: 56px; border-radius: 50%; background: var(--surface); top: 50%; left: 50%; transform: translate(-50%, -50%); border: 1px solid var(--border); }
+
+.range-switch { display: flex; gap: 6px; flex-wrap: wrap; }
+
+.range-switch .btn-ghost { padding: 5px 10px; font-size: 11px; }
+
+.strategy-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; }
+
+.strategy-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; cursor: pointer; transition: 0.2s; position: relative; overflow: hidden; }
+
+.strategy-card::before { content: ""; position: absolute; top: 0px; left: 0px; right: 0px; height: 2px; transition: opacity 0.2s; opacity: 0; }
+
+.strategy-card:hover { border-color: var(--border-hover); transform: translateY(-2px); }
+
+.strategy-card:hover::before { opacity: 1; }
+
+.strategy-card.selected { border-color: var(--accent); background: linear-gradient(135deg, var(--surface) 0%, rgba(200,245,62,0.04) 100%); }
+
+.strategy-card.selected::before { background: var(--accent); opacity: 1; }
+
+.strat-header { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 14px; }
+
+.strat-name { font-family: "DM Serif Display", serif; font-size: 17px; }
+
+.strat-risk { font-size: 11px; font-weight: 600; padding: 3px 8px; border-radius: 100px; letter-spacing: 0.5px; }
+
+.risk-low { background: var(--green-dim); color: var(--green); }
+
+.risk-med { background: var(--gold-dim); color: var(--gold); }
+
+.risk-high { background: var(--red-dim); color: var(--red); }
+
+.strat-desc { font-size: 12px; color: var(--text-dim); margin-bottom: 16px; line-height: 1.6; }
+
+.alloc-bars { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
+
+.alloc-row { display: flex; align-items: center; gap: 10px; font-size: 12px; }
+
+.alloc-label { width: 130px; color: var(--text-dim); flex-shrink: 0; }
+
+.alloc-bar-wrap { flex: 1 1 0%; height: 6px; background: var(--surface2); border-radius: 3px; overflow: hidden; }
+
+.alloc-bar-fill { height: 100%; border-radius: 3px; transition: width 0.6s; }
+
+.alloc-pct { font-family: "JetBrains Mono", monospace; font-size: 11px; color: var(--text-dim); width: 35px; text-align: right; }
+
+.strat-compare { font-size: 11px; color: var(--text-dimmer); margin-top: 12px; }
+
+.strategy-detail { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 24px; margin-top: 20px; }
+
+.diff-dots { display: flex; gap: 4px; }
+
+.diff-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--text-dimmer); }
+
+.diff-dot.filled { background: var(--accent); }
+
+.bar-chart { display: flex; align-items: flex-end; gap: 6px; height: 80px; margin-top: 12px; }
+
+.bar-col { flex: 1 1 0%; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+
+.bar-fill { width: 100%; border-radius: 3px 3px 0px 0px; transition: height 0.5s; min-height: 2px; }
+
+.bar-lbl { font-size: 9px; color: var(--text-dimmer); font-family: "JetBrains Mono", monospace; text-align: center; }
+
+.donut-wrap { display: flex; align-items: center; gap: 20px; }
+
+.donut-legend { display: flex; flex-direction: column; gap: 6px; }
+
+.donut-legend-item { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--text-dim); }
+
+.legend-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+
+.sep { border-right: none; border-bottom: none; border-left: none; border-image: initial; border-top: 1px solid var(--border); margin: 20px 0px; }
+
+.empty { text-align: center; padding: 40px 20px; color: var(--text-dimmer); font-size: 13px; }
+
+.empty-icon { font-size: 32px; margin-bottom: 10px; }
+
+.total-row { background: var(--accent-dim); }
+
+.total-row td { font-weight: 600; color: var(--accent) !important; }
+
+.invest-header { margin-bottom: 28px; }
+
+.invest-header h2 { font-family: "DM Serif Display", serif; font-size: 28px; letter-spacing: -0.5px; margin-bottom: 6px; }
+
+.invest-header p { color: var(--text-dim); font-size: 13px; }
+
+::-webkit-scrollbar { width: 6px; }
+
+::-webkit-scrollbar-track { background: transparent; }
+
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+@media (max-width: 900px) {
+  .grid-main { grid-template-columns: 1fr; }
+  .expense-split { grid-template-columns: 1fr; }
+  .expense-pie-wrap { justify-content: flex-start; }
+  main { padding: 20px 16px; }
+  header { padding: 20px 16px 0px; }
+  nav { padding: 16px 16px 0px; }
+}
+
+@media (max-width: 600px) {
+  .grid-3 { grid-template-columns: 1fr; }
+  .grid-2 { grid-template-columns: 1fr; }
+}
+
+@keyframes fadeIn { 
+  0% { opacity: 0; transform: translateY(6px); }
+  100% { opacity: 1; transform: translateY(0px); }
+}
+
+.tab-content.active { animation: 0.25s ease 0s 1 normal none running fadeIn; }
+
+.callout { border-top-color: ; border-top-style: ; border-top-width: ; border-right-color: ; border-right-style: ; border-right-width: ; border-bottom-color: ; border-bottom-style: ; border-bottom-width: ; border-image-source: ; border-image-slice: ; border-image-width: ; border-image-outset: ; border-image-repeat: ; border-left: 3px solid var(--accent); border-radius: var(--radius-sm); padding: 12px 16px; background: var(--accent-dim); font-size: 12px; color: var(--text-dim); margin-bottom: 20px; line-height: 1.6; }
+
+.callout strong { color: var(--text); }
+
+.invest-split { display: grid; grid-template-columns: 1fr 380px; gap: 20px; align-items: start; }
+
+.chip { display: inline-flex; align-items: center; gap: 6px; font-size: 11px; color: var(--text-dim); padding: 4px 10px; border-radius: 100px; background: var(--surface2); border: 1px solid var(--border); font-family: "JetBrains Mono", monospace; }
+
+.inv-table { width: 100%; border-collapse: collapse; }
+
+.inv-table th { font-size: 11px; font-weight: 600; letter-spacing: 0.8px; text-transform: uppercase; color: var(--text-dimmer); padding: 8px 12px; text-align: left; border-bottom: 1px solid var(--border); }
+
+.inv-table th:not(:first-child) { text-align: right; }
+
+.inv-table td { padding: 10px 12px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+
+.inv-table td:not(:first-child) { text-align: right; }
+
+.inv-table tr:last-child td { border-bottom: none; }
+
+.inv-table tr:hover td { background: rgba(255, 255, 255, 0.016); }
+
+.pill-btn { background: none; border: 1px solid var(--border); color: var(--text-dim); font-size: 12px; font-weight: 600; border-radius: 100px; padding: 6px 10px; cursor: pointer; transition: 0.2s; font-family: "DM Sans", sans-serif; }
+
+.pill-btn:hover { border-color: var(--border-hover); color: var(--text); }
+
+.pill-btn.buy { border-color: rgba(62, 255, 163, 0.35); color: var(--green); }
+
+.pill-btn.sell { border-color: rgba(255, 87, 87, 0.35); color: var(--red); }
+
+.muted { color: var(--text-dim); }
+
+.hr-soft { border-right: none; border-bottom: none; border-left: none; border-image: initial; border-top: 1px solid var(--border); margin: 14px 0px; }
+
+.small { font-size: 12px; }
+
+.login-icon-btn { display: flex; align-items: center; gap: 7px; background: var(--surface); border: 1px solid var(--border); border-radius: 100px; color: var(--text-dim); font-family: "DM Sans", sans-serif; font-size: 12px; font-weight: 500; padding: 6px 14px 6px 10px; cursor: pointer; transition: 0.2s; }
+
+.login-icon-btn:hover { border-color: var(--border-hover); color: var(--text); }
+
+.login-icon-btn.logged-in { border-color: rgba(200, 245, 62, 0.3); color: var(--accent); }
+
+.login-tab { flex: 1 1 0%; background: none; border: none; color: var(--text-dim); font-family: "DM Sans", sans-serif; font-size: 12px; font-weight: 500; padding: 8px; border-radius: 6px; cursor: pointer; transition: 0.2s; }
+
+.login-tab.active { background: var(--surface); color: var(--text); box-shadow: rgba(0, 0, 0, 0.3) 0px 1px 4px; }
+
+@keyframes modalIn { 
+  0% { opacity: 0; transform: translateY(-8px) scale(0.98); }
+  100% { opacity: 1; transform: translateY(0px) scale(1); }
+}
+
+.btn-xtb-link { display: inline-flex; align-items: center; gap: 5px; background: rgba(240, 201, 58, 0.1); border: 1px solid rgba(240, 201, 58, 0.3); border-radius: 100px; color: var(--gold); font-family: "DM Sans", sans-serif; font-size: 11px; font-weight: 600; padding: 5px 11px; cursor: pointer; text-decoration: none; transition: 0.2s; white-space: nowrap; }
+
+.btn-xtb-link:hover { background: rgba(240, 201, 58, 0.18); border-color: rgba(240, 201, 58, 0.5); }
+
+.btn-xtb-link svg { width: 10px; height: 10px; flex-shrink: 0; }
+------MultipartBoundary--rsozPK89fOShhtdafqKuAyJH3j8t92k4fmvSoFenI6------
